@@ -147,7 +147,10 @@
       "color": "Color",
       "logo": "Logo image",
       "logoHint": "PNG with a transparent background works best. The file stays on your device.",
-      "size": { "text": "Text size", "image": "Logo width" },
+      "size": {
+        "text": "Text size",
+        "image": "Logo width"
+      },
       "opacity": "Opacity",
       "position": "Position",
       "margin": "Margin",
@@ -207,6 +210,29 @@
         "pageSize": "Choose a page size.",
         "margin": "Choose a margin.",
         "quality": "Quality must be between 1 and 100."
+      }
+    },
+    "expand": {
+      "label": "Expand canvas",
+      "description": "Add space around the image, filled with a colour or left transparent. Padding is in pixels.",
+      "modeAll": "All sides",
+      "modeSides": "Per side",
+      "padding": "Padding (px)",
+      "top": "Top (px)",
+      "right": "Right (px)",
+      "bottom": "Bottom (px)",
+      "left": "Left (px)",
+      "background": "Background",
+      "bgTransparent": "Transparent",
+      "bgColor": "Colour",
+      "color": "Fill colour",
+      "transparentHint": "Transparent needs PNG, WebP or AVIF. JPEG has no transparency, so it is filled with white.",
+      "errors": {
+        "mode": "Choose a padding mode.",
+        "padding": "Padding must be a whole number between 0 and 8192 px.",
+        "empty": "Add padding on at least one side.",
+        "background": "Choose a background.",
+        "color": "Pick a valid colour."
       }
     }
   },
