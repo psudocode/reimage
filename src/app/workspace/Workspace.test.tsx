@@ -126,12 +126,47 @@ describe('Workspace', () => {
     vi.restoreAllMocks();
   });
 
-  it('starts as a drop zone and starts no workers', () => {
+  it('starts directly as the full working area layout with empty state and disabled tools, and starts no workers', async () => {
     const { harness } = setup();
     expect(screen.getByText(/No images yet/)).toBeInTheDocument();
     expect(screen.getByText(/Drop images here/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Apply' })).not.toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Tool categories' })).toBeInTheDocument();
+    expect(screen.getByRole('complementary', { name: 'Tools' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Tool options' })).toBeInTheDocument();
+    expect(apply()).toBeDisabled();
+    expect(tool('Compress')).toBeDisabled();
+    expect(await screen.findByRole('radio', { name: /Fixed quality/ })).toBeDisabled();
     expect(harness.createRunner).not.toHaveBeenCalled();
+  });
+
+  it('enables tools and controls after adding an image, with no layout shift', async () => {
+    const { add } = setup();
+    expect(apply()).toBeDisabled();
+    expect(tool('Compress')).toBeDisabled();
+    expect(await screen.findByRole('radio', { name: /Fixed quality/ })).toBeDisabled();
+    expect(screen.getByText(/No images yet/)).toBeInTheDocument();
+
+    add(image('photo.jpg'));
+
+    expect(await screen.findByRole('button', { name: 'Apply' })).toBeEnabled();
+    expect(tool('Compress')).toBeEnabled();
+    expect(screen.getByRole('radio', { name: /Fixed quality/ })).toBeEnabled();
+    expect(screen.queryByText(/No images yet/)).not.toBeInTheDocument();
+  });
+
+  it('accepts images pasted from clipboard', async () => {
+    setup();
+    const file = image('pasted.png', 'image/png');
+    const pasteEvent = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(pasteEvent, 'clipboardData', {
+      value: { files: [file] },
+    });
+    act(() => {
+      window.dispatchEvent(pasteEvent);
+    });
+
+    expect(await screen.findByRole('button', { name: 'Apply' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Remove: pasted.png' })).toBeInTheDocument();
   });
 
   it('turns into the editor once images are added, and reports skipped files', async () => {
@@ -717,6 +752,15 @@ describe('Workspace on a phone', () => {
   });
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it('starts with empty state in canvas and disabled tools on mobile', () => {
+    setup();
+    expect(screen.getByText(/No images yet/)).toBeInTheDocument();
+    expect(screen.getByText(/Drop images here/)).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Tool categories' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Compress' })).toBeDisabled();
+    expect(apply()).toBeDisabled();
   });
 
   it('uses the full-screen layout: tab bar, tool chips and an "n / N" marker', async () => {

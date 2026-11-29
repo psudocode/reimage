@@ -16,6 +16,7 @@ export function Dropzone({ onFiles, disabled = false, compact = false }: Dropzon
 
   const handleDrop = (event: DragEvent<HTMLLabelElement>) => {
     event.preventDefault();
+    event.stopPropagation();
     setDragging(false);
     if (disabled) return;
     onFiles(Array.from(event.dataTransfer.files));
@@ -26,6 +27,7 @@ export function Dropzone({ onFiles, disabled = false, compact = false }: Dropzon
       htmlFor={inputId}
       onDragOver={(event) => {
         event.preventDefault();
+        event.stopPropagation();
         if (!disabled) setDragging(true);
       }}
       onDragLeave={() => setDragging(false)}

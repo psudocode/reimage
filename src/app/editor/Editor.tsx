@@ -1,6 +1,7 @@
-import { Suspense, useRef, useState, type DragEvent, type PointerEvent } from 'react';
+import { Suspense, useEffect, useRef, useState, type DragEvent, type PointerEvent } from 'react';
 import { useT } from '../../i18n/index.ts';
 import { Icon } from '../../ui/Icon.tsx';
+import { Dropzone } from '../workspace/Dropzone.tsx';
 import { ImageList } from '../workspace/ImageList.tsx';
 import { formatBytes, savedPercent } from '../workspace/files.ts';
 import type { WorkspaceItem } from '../workspace/state.ts';
@@ -25,7 +26,7 @@ interface EditorProps {
 }
 
 interface LayoutProps extends EditorProps {
-  selected: WorkspaceItem;
+  selected?: WorkspaceItem;
   model: EditorModel;
 }
 
@@ -34,7 +35,26 @@ export function Editor({ workspace, onFiles, skipped }: EditorProps) {
   const model = useEditorModel(workspace);
   const mobile = useIsMobile();
   const { selected } = workspace;
-  if (!selected) return null;
+
+  useEffect(() => {
+    const handlePaste = (event: ClipboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+      ) {
+        return;
+      }
+      const files = Array.from(event.clipboardData?.files ?? []);
+      if (files.length > 0 && !workspace.running) {
+        event.preventDefault();
+        onFiles(files);
+      }
+    };
+    window.addEventListener('paste', handlePaste);
+    return () => window.removeEventListener('paste', handlePaste);
+  }, [onFiles, workspace.running]);
+
   const props = { workspace, onFiles, skipped, selected, model };
   return mobile ? <EditorMobile {...props} /> : <EditorDesktop {...props} />;
 }
@@ -144,6 +164,7 @@ function ToolSection({
 function EditorDesktop({ workspace, onFiles, skipped, selected, model }: LayoutProps) {
   const t = useT();
   const { items, running } = workspace;
+  const hasImages = items.length > 0;
   const [dropping, setDropping] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(true);
 
@@ -174,7 +195,7 @@ function EditorDesktop({ workspace, onFiles, skipped, selected, model }: LayoutP
             variant="grid"
             tools={model.visibleTools}
             activeId={workspace.toolId}
-            disabled={running}
+            disabled={running || !hasImages}
             onSelect={workspace.setToolId}
             query={model.query}
           />
@@ -188,6 +209,7 @@ function EditorDesktop({ workspace, onFiles, skipped, selected, model }: LayoutP
             <span className="truncate">{t(model.tool.labelKey)}</span>
           </h2>
           <div className="ml-auto flex items-center gap-4 text-sm">
+            <UploadButton variant="toolbar" onFiles={onFiles} disabled={running} />
             <Stats item={selected} preview={model.preview} combined={combinedStats(workspace)} />
             <BatchSummary items={items} />
             {running && <RunProgress items={items} />}
@@ -222,25 +244,37 @@ function EditorDesktop({ workspace, onFiles, skipped, selected, model }: LayoutP
               dropping ? 'outline-2 -outline-offset-8 outline-dashed outline-violet-500' : ''
             }`}
           >
-            <div className="mx-auto max-w-3xl rounded-lg shadow-2xl shadow-black/60">
-              <Canvas
-                key={selected.id}
-                item={selected}
-                tool={model.tool}
-                options={workspace.options}
-                onOptionsChange={workspace.setOptions}
-                preview={model.preview}
-                locked={running}
-                combined={workspace.combining ? { result: workspace.combined } : undefined}
-              />
-            </div>
-            <div className="mx-auto max-w-3xl space-y-1">
-              <ItemNotes item={selected} />
-              <PreviewProblem message={model.preview.error} />
-              <CombineNote messageKey={workspace.combineError} />
-              <CombinedProblem message={workspace.combinedError} />
-              <SkippedNote count={skipped} />
-            </div>
+            {selected ? (
+              <>
+                <div className="mx-auto max-w-3xl rounded-lg shadow-2xl shadow-black/60">
+                  <Canvas
+                    key={selected.id}
+                    item={selected}
+                    tool={model.tool}
+                    options={workspace.options}
+                    onOptionsChange={workspace.setOptions}
+                    preview={model.preview}
+                    locked={running}
+                    combined={workspace.combining ? { result: workspace.combined } : undefined}
+                  />
+                </div>
+                <div className="mx-auto max-w-3xl space-y-1">
+                  <ItemNotes item={selected} />
+                  <PreviewProblem message={model.preview.error} />
+                  <CombineNote messageKey={workspace.combineError} />
+                  <CombinedProblem message={workspace.combinedError} />
+                  <SkippedNote count={skipped} />
+                </div>
+              </>
+            ) : (
+              <div className="mx-auto flex h-full max-w-2xl flex-col items-center justify-center space-y-4">
+                <div className="w-full">
+                  <Dropzone onFiles={onFiles} disabled={running} />
+                </div>
+                <p className="text-center text-sm text-slate-400">{t('workspace.empty')}</p>
+                <SkippedNote count={skipped} />
+              </div>
+            )}
           </div>
 
           {optionsOpen && (
@@ -249,27 +283,34 @@ function EditorDesktop({ workspace, onFiles, skipped, selected, model }: LayoutP
               aria-label={t('editor.options')}
               className="w-72 shrink-0 overflow-y-auto border-l border-slate-800 bg-slate-900 p-4"
             >
-              <Suspense
-                fallback={<p className="text-sm text-slate-400">{t('workspace.loading')}</p>}
+              <fieldset
+                disabled={running || !hasImages}
+                className={!hasImages ? 'opacity-50' : undefined}
               >
-                <model.tool.Panel
-                  key={workspace.toolId}
-                  value={workspace.options}
-                  onChange={workspace.setOptions}
-                />
-              </Suspense>
+                <Suspense
+                  fallback={<p className="text-sm text-slate-400">{t('workspace.loading')}</p>}
+                >
+                  <model.tool.Panel
+                    key={workspace.toolId}
+                    value={workspace.options}
+                    onChange={workspace.setOptions}
+                  />
+                </Suspense>
+              </fieldset>
             </section>
           )}
         </div>
 
-        <Filmstrip
-          items={items}
-          selectedId={selected.id}
-          locked={running}
-          onSelect={workspace.select}
-          onRemove={workspace.removeItem}
-          onClear={workspace.clear}
-        />
+        {hasImages && (
+          <Filmstrip
+            items={items}
+            selectedId={selected!.id}
+            locked={running}
+            onSelect={workspace.select}
+            onRemove={workspace.removeItem}
+            onClear={workspace.clear}
+          />
+        )}
       </div>
     </div>
   );
@@ -278,15 +319,19 @@ function EditorDesktop({ workspace, onFiles, skipped, selected, model }: LayoutP
 function EditorMobile({ workspace, onFiles, skipped, selected, model }: LayoutProps) {
   const t = useT();
   const { items, running } = workspace;
+  const hasImages = items.length > 0;
   const [searching, setSearching] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
-  const index = items.findIndex((item) => item.id === selected.id);
-  const position = t('editor.position')
-    .replace('{current}', String(index + 1))
-    .replace('{total}', String(items.length));
+  const index = selected ? items.findIndex((item) => item.id === selected.id) : -1;
+  const position = selected
+    ? t('editor.position')
+        .replace('{current}', String(index + 1))
+        .replace('{total}', String(items.length))
+    : '';
 
   const go = (step: 1 | -1) => {
+    if (!selected) return;
     const next = items[neighbourIndex(index, items.length, step)];
     if (next) workspace.select(next.id);
   };
@@ -294,7 +339,7 @@ function EditorMobile({ workspace, onFiles, skipped, selected, model }: LayoutPr
   const endSwipe = (event: PointerEvent) => {
     const start = swipeStart.current;
     swipeStart.current = null;
-    if (!start || running) return;
+    if (!start || running || !selected) return;
     const direction = swipeDirection(event.clientX - start.x, event.clientY - start.y);
     if (direction) go(direction === 'next' ? 1 : -1);
   };
@@ -327,70 +372,88 @@ function EditorMobile({ workspace, onFiles, skipped, selected, model }: LayoutPr
         aria-label={t('editor.canvas')}
         // Swipe changes image. Only on the compare view: on the crop canvas a horizontal drag moves the box.
         onPointerDown={(event) => {
-          if (!model.tool.Overlay) swipeStart.current = { x: event.clientX, y: event.clientY };
+          if (selected && !model.tool.Overlay)
+            swipeStart.current = { x: event.clientX, y: event.clientY };
         }}
         onPointerUp={endSwipe}
         onPointerCancel={() => (swipeStart.current = null)}
         tabIndex={0}
         className="flex-1 space-y-2 overflow-auto bg-slate-900/40 p-3"
       >
-        <div className="mx-auto max-w-md rounded-lg shadow-2xl shadow-black/60">
-          <Canvas
-            key={selected.id}
-            item={selected}
-            tool={model.tool}
-            options={workspace.options}
-            onOptionsChange={workspace.setOptions}
-            preview={model.preview}
-            combined={workspace.combining ? { result: workspace.combined } : undefined}
-            locked={running}
-          />
-        </div>
-        <div className="mx-auto max-w-md space-y-1">
-          <ItemNotes item={selected} />
-          <PreviewProblem message={model.preview.error} />
-          <CombineNote messageKey={workspace.combineError} />
-          <CombinedProblem message={workspace.combinedError} />
-          <SkippedNote count={skipped} />
-          <BatchSummary items={items} />
-        </div>
-        <div className="flex items-center justify-center gap-2 text-xs text-slate-400">
-          {items.length > 1 && (
-            <button
-              type="button"
-              onClick={() => go(-1)}
-              disabled={index <= 0}
-              aria-label={t('editor.previous')}
-              className="rounded p-1 disabled:opacity-30"
-            >
-              <Icon name="chevron-left" className="size-4" />
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => setSheetOpen(true)}
-            aria-label={`${t('editor.allImages')}: ${position}`}
-            className="inline-flex items-center gap-1.5 rounded px-2 py-1 hover:bg-slate-800"
-          >
-            <Icon name="images" className="size-4" />
-            <span aria-hidden="true">{position}</span>
-          </button>
-          {items.length > 1 && (
-            <button
-              type="button"
-              onClick={() => go(1)}
-              disabled={index >= items.length - 1}
-              aria-label={t('editor.next')}
-              className="rounded p-1 disabled:opacity-30"
-            >
-              <Icon name="chevron-right" className="size-4" />
-            </button>
-          )}
-        </div>
+        {selected ? (
+          <>
+            <div className="mx-auto max-w-md rounded-lg shadow-2xl shadow-black/60">
+              <Canvas
+                key={selected.id}
+                item={selected}
+                tool={model.tool}
+                options={workspace.options}
+                onOptionsChange={workspace.setOptions}
+                preview={model.preview}
+                combined={workspace.combining ? { result: workspace.combined } : undefined}
+                locked={running}
+              />
+            </div>
+            <div className="mx-auto max-w-md space-y-1">
+              <ItemNotes item={selected} />
+              <PreviewProblem message={model.preview.error} />
+              <CombineNote messageKey={workspace.combineError} />
+              <CombinedProblem message={workspace.combinedError} />
+              <SkippedNote count={skipped} />
+              <BatchSummary items={items} />
+            </div>
+            <div className="flex items-center justify-center gap-2 text-xs text-slate-400">
+              {items.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => go(-1)}
+                  disabled={index <= 0}
+                  aria-label={t('editor.previous')}
+                  className="rounded p-1 disabled:opacity-30"
+                >
+                  <Icon name="chevron-left" className="size-4" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setSheetOpen(true)}
+                aria-label={`${t('editor.allImages')}: ${position}`}
+                className="inline-flex items-center gap-1.5 rounded px-2 py-1 hover:bg-slate-800"
+              >
+                <Icon name="images" className="size-4" />
+                <span aria-hidden="true">{position}</span>
+              </button>
+              {items.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => go(1)}
+                  disabled={index >= items.length - 1}
+                  aria-label={t('editor.next')}
+                  className="rounded p-1 disabled:opacity-30"
+                >
+                  <Icon name="chevron-right" className="size-4" />
+                </button>
+              )}
+            </div>
+          </>
+        ) : (
+          <div className="mx-auto flex h-full max-w-md flex-col items-center justify-center space-y-3 p-3">
+            <div className="w-full">
+              <Dropzone onFiles={onFiles} disabled={running} compact />
+            </div>
+            <p className="text-center text-xs text-slate-400">{t('workspace.empty')}</p>
+            <SkippedNote count={skipped} />
+          </div>
+        )}
       </div>
 
       <div className="max-h-40 overflow-y-auto border-t border-slate-800 bg-slate-900 px-4 py-3">
-        <ToolSection workspace={workspace} model={model} />
+        <fieldset
+          disabled={running || !hasImages}
+          className={!hasImages ? 'opacity-50' : undefined}
+        >
+          <ToolSection workspace={workspace} model={model} />
+        </fieldset>
       </div>
 
       {searching && (
@@ -403,7 +466,7 @@ function EditorMobile({ workspace, onFiles, skipped, selected, model }: LayoutPr
           variant="chips"
           tools={model.visibleTools}
           activeId={workspace.toolId}
-          disabled={running}
+          disabled={running || !hasImages}
           onSelect={workspace.setToolId}
           query={model.query}
         />
@@ -418,7 +481,7 @@ function EditorMobile({ workspace, onFiles, skipped, selected, model }: LayoutPr
         }}
       />
 
-      {sheetOpen && (
+      {sheetOpen && hasImages && (
         <ImagesSheet
           workspace={workspace}
           onClose={() => setSheetOpen(false)}

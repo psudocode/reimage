@@ -4,7 +4,7 @@ import type { ItemResult, WorkspaceItem } from '../workspace/state.ts';
 import type { PreviewState } from './usePreview.ts';
 
 interface StatsProps {
-  item: WorkspaceItem;
+  item?: WorkspaceItem;
   preview: PreviewState;
   /** Many-to-one tool: the sizes are for the whole list and its one merged result. */
   combined?: { totalSize: number; result?: ItemResult };
@@ -16,6 +16,7 @@ interface StatsProps {
  */
 export function Stats({ item, preview, combined }: StatsProps) {
   const t = useT();
+  if (!item) return null;
   const real = combined ? combined.result : item.status === 'done' ? item.result : undefined;
   const before = combined ? combined.totalSize : item.size;
   const after = real
