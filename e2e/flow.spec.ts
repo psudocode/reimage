@@ -12,7 +12,7 @@ test('add an image, apply Compress, get a download link', async ({ page }) => {
 
 test('switching language to Indonesian updates the UI', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'ID' }).click();
+  await page.getByRole('button', { name: 'ID', exact: true }).click();
   await expect(
     page.getByText(/tidak ada upload|tanpa upload|Jatuhkan|Tarik/i).first(),
   ).toBeVisible();
