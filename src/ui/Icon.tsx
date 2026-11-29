@@ -17,6 +17,12 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="m3 21 7-7" />
     </>
   ),
+  watermark: (
+    <>
+      <path d="M12 3s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.2 12 3 12 3Z" />
+      <path d="M9.5 14a2.5 2.5 0 0 0 2.5 2.5" />
+    </>
+  ),
   compress: (
     <>
       <path d="m4 14 6 0 0 6" />
@@ -42,6 +48,12 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M12 3v12" />
       <path d="m7 10 5 5 5-5" />
       <path d="M4 20h16" />
+    </>
+  ),
+  shield: (
+    <>
+      <path d="M12 3 4 6v6c0 4.5 3.2 8 8 9 4.8-1 8-4.5 8-9V6l-8-3Z" />
+      <path d="m9 12 2 2 4-4" />
     </>
   ),
   upload: (

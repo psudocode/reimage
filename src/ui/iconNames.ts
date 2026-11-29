@@ -2,10 +2,12 @@
 export const ICON_NAMES = [
   'crop',
   'resize',
+  'watermark',
   'compress',
   'convert',
   'transform',
   'export',
+  'shield',
   'upload',
   'download',
   'search',
