@@ -2,6 +2,7 @@ import type { Env } from '../core/pipeline/types.ts';
 import { compressRuntime } from './compress/runtime.ts';
 import { convertRuntime } from './convert/runtime.ts';
 import { cropRuntime } from './crop/runtime.ts';
+import { createPipelineRuntime } from './pipeline/runtime.ts';
 import { imagesToPdfRuntime } from './images-to-pdf/runtime.ts';
 import { mergeRuntime } from './merge/runtime.ts';
 import { expandRuntime } from './expand/runtime.ts';
@@ -24,6 +25,8 @@ const registeredRuntimes: ToolRuntime<any>[] = [
   watermarkRuntime,
   stripMetadataRuntime,
   imagesToPdfRuntime,
+  // Last: it runs the others, and may not run itself.
+  createPipelineRuntime((id) => getToolRuntimeById(id)),
 ];
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
