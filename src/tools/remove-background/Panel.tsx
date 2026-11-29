@@ -49,7 +49,9 @@ export default function RemoveBackgroundPanel({
     <div className="space-y-4">
       <p className="text-sm text-slate-400">{t('tools.removeBackground.description')}</p>
 
-      <div className="space-y-2 rounded border border-slate-700 p-3">
+      <div
+        className={`space-y-2 rounded border p-3 ${state === 'missing' ? 'border-blue-500 bg-blue-500/10' : 'border-slate-700'}`}
+      >
         {state === 'ready' && (
           <div className="flex items-center justify-between gap-2 text-sm">
             <span>{t('tools.removeBackground.modelReady')}</span>
@@ -64,7 +66,7 @@ export default function RemoveBackgroundPanel({
             <button
               type="button"
               onClick={download}
-              className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-500"
+              className="w-full rounded bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-blue-500"
             >
               {t('tools.removeBackground.download')}
             </button>

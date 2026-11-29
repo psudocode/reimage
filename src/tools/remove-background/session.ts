@@ -2,6 +2,7 @@ import * as ort from 'onnxruntime-web/wasm';
 // Only the plain CPU build (14 MiB) is shipped. The WebGPU build is 28 MiB,
 // over Cloudflare Pages' 25 MiB per-file limit.
 import wasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
+import mjsUrl from 'onnxruntime-web/ort-wasm-simd-threaded.mjs?url';
 import { MODEL_INPUT_SIZE, readModel } from './model.ts';
 
 /**
@@ -12,7 +13,9 @@ let session: Promise<ort.InferenceSession> | undefined;
 
 function getSession(): Promise<ort.InferenceSession> {
   session ??= (async () => {
-    ort.env.wasm.wasmPaths = { wasm: wasmUrl };
+    ort.env.wasm.wasmPaths = { wasm: wasmUrl, mjs: mjsUrl };
+    // No COOP/COEP headers on Pages, so no SharedArrayBuffer: one thread.
+    ort.env.wasm.numThreads = 1;
     const model = await readModel();
     return ort.InferenceSession.create(new Uint8Array(model), {
       executionProviders: ['wasm'],
