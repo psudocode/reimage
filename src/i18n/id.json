@@ -235,6 +235,28 @@
         "color": "Pilih warna yang valid."
       }
     },
+    "pipeline": {
+      "label": "Pipeline",
+      "description": "Rangkai beberapa tool dalam satu proses, lalu simpan rangkaiannya sebagai preset.",
+      "empty": "Belum ada langkah. Tambahkan tool untuk mulai.",
+      "addStep": "Tambah langkah",
+      "moveUp": "Naik",
+      "moveDown": "Turun",
+      "removeStep": "Hapus langkah",
+      "presets": "Preset",
+      "presetsHint": "Disimpan di browser ini saja. Tidak ada yang diunggah.",
+      "presetName": "Nama preset",
+      "savePreset": "Simpan",
+      "loadPreset": "Muat",
+      "deletePreset": "Hapus",
+      "noPresets": "Belum ada preset tersimpan.",
+      "storageError": "Browser ini memblokir penyimpanan preset. Pipeline tetap berfungsi.",
+      "errors": {
+        "empty": "Tambahkan minimal satu langkah.",
+        "tooMany": "Satu pipeline maksimal 10 langkah.",
+        "unknownTool": "Ada langkah yang memakai tool yang tidak tersedia."
+      }
+    },
     "removeBackground": {
       "label": "Hapus latar",
       "description": "Potong objek dan buat latar jadi transparan. Model AI berjalan di perangkatmu; gambarmu tidak pernah diunggah.",
@@ -255,7 +277,8 @@
   },
   "categories": {
     "transform": "Ubah",
-    "export": "Ekspor"
+    "export": "Ekspor",
+    "automate": "Otomatis"
   },
   "editor": {
     "railLabel": "Kategori alat",
@@ -304,5 +327,12 @@
     "saving": "Memproses…",
     "combinedAlt": "Gambar gabungan",
     "combinedError": "Gagal menggabungkan: {message}"
+  },
+  "pwa": {
+    "updateAvailable": "Versi baru tersedia.",
+    "reload": "Muat ulang",
+    "later": "Nanti",
+    "offlineReady": "Siap dipakai offline.",
+    "dismiss": "Tutup"
   }
 }

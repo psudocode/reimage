@@ -11,6 +11,7 @@ describe('groupToolsByCategory', () => {
     expect(groups.map((g) => [g.id, g.tools.map((tool) => tool.id)])).toEqual([
       ['transform', ['resize', 'crop', 'merge', 'expand', 'watermark', 'remove-background']],
       ['export', ['compress', 'convert', 'strip-metadata', 'images-to-pdf']],
+      ['automate', ['pipeline']],
     ]);
   });
 
@@ -27,7 +28,7 @@ describe('filterTools', () => {
   });
 
   it('returns every tool for a blank query and none for no match', () => {
-    expect(filterTools(getRegisteredUIs(), '', t)).toHaveLength(10);
+    expect(filterTools(getRegisteredUIs(), '', t)).toHaveLength(11);
     expect(filterTools(getRegisteredUIs(), 'zzz', t)).toEqual([]);
   });
 

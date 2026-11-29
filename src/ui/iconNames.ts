@@ -10,6 +10,7 @@ export const ICON_NAMES = [
   'remove-background',
   'export',
   'shield',
+  'pipeline',
   'upload',
   'download',
   'search',
