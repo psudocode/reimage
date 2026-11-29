@@ -2,7 +2,7 @@
  * The segmentation model and where it lives.
  *
  * The model is far too big for the bundle (and for Cloudflare Pages' 25 MiB
- * file limit), so it is downloaded on demand from Hugging Face and kept in
+ * file limit), so it is downloaded on demand from Cloudflare R2 and kept in
  * Cache Storage. Only the model file is downloaded: the user's image never
  * leaves the browser. DOM-free: it runs in a worker and on the main thread.
  */
@@ -11,7 +11,7 @@
 export const MODEL_REPO = 'xrds/isnet-general-onnx-int8';
 /** Pinned commit, so the file can never change under us. */
 export const MODEL_REVISION = '71eff2372ec9c8edbc6ca637ded591423d23b65a';
-export const MODEL_URL = `https://huggingface.co/${MODEL_REPO}/resolve/${MODEL_REVISION}/onnx/model_quantized.onnx`;
+export const MODEL_URL = 'https://assets.awdi.my.id/small_model/model_quantized.onnx';
 /** Exact size in bytes; a short or long download is rejected. */
 export const MODEL_BYTES = 44_229_662;
 export const MODEL_CACHE = `reimage-models-${MODEL_REVISION.slice(0, 8)}`;

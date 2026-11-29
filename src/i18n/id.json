@@ -285,7 +285,7 @@
       "cancel": "Batal",
       "modelReady": "Model siap (bisa offline)",
       "removeModel": "Hapus model",
-      "privacy": "Hanya file model yang diunduh, dari Hugging Face. Gambarmu tetap di browser.",
+      "privacy": "Hanya file model yang diunduh, dari server aset Awdi. Gambarmu tetap di browser.",
       "softEdges": "Tepi halus",
       "softEdgesHint": "Menjaga detail halus seperti rambut. Matikan untuk potongan tegas.",
       "outputHint": "Hasil disimpan sebagai PNG agar tetap transparan. Gambar besar bisa lama di ponsel.",
