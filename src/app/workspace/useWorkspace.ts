@@ -255,6 +255,7 @@ export function useWorkspace(deps: WorkspaceDeps = browserWorkspaceDeps) {
             type: 'combined',
             result: {
               url: d.createObjectURL(blob),
+              blob,
               fileName: outputFileName('images', '{name}.{ext}', extensionForMime(blob.type)),
               width: 0,
               height: 0,
