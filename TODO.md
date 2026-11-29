@@ -23,7 +23,7 @@
 ## Phase 2: v1
 
 - [ ] Rotate & flip with automatic EXIF orientation fix
-- [ ] Expand canvas (padding / background color)
+- [x] Expand canvas (padding / background color)
 - [x] Merge & collage (side by side, stacked, grid)
 - [x] Watermark (text or logo)
 - [x] Strip metadata (EXIF & GPS)

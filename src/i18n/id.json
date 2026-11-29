@@ -147,7 +147,10 @@
       "color": "Warna",
       "logo": "Gambar logo",
       "logoHint": "Disarankan PNG dengan latar transparan. File tetap di perangkatmu.",
-      "size": { "text": "Ukuran teks", "image": "Lebar logo" },
+      "size": {
+        "text": "Ukuran teks",
+        "image": "Lebar logo"
+      },
       "opacity": "Opasitas",
       "position": "Posisi",
       "margin": "Margin",
@@ -207,6 +210,29 @@
         "pageSize": "Pilih ukuran halaman.",
         "margin": "Pilih margin.",
         "quality": "Kualitas harus antara 1 dan 100."
+      }
+    },
+    "expand": {
+      "label": "Perluas kanvas",
+      "description": "Tambah ruang di sekeliling gambar, diisi warna atau dibiarkan transparan. Padding dalam piksel.",
+      "modeAll": "Semua sisi",
+      "modeSides": "Per sisi",
+      "padding": "Padding (px)",
+      "top": "Atas (px)",
+      "right": "Kanan (px)",
+      "bottom": "Bawah (px)",
+      "left": "Kiri (px)",
+      "background": "Latar",
+      "bgTransparent": "Transparan",
+      "bgColor": "Warna",
+      "color": "Warna isi",
+      "transparentHint": "Transparan butuh PNG, WebP, atau AVIF. JPEG tidak mendukung transparansi, jadi diisi putih.",
+      "errors": {
+        "mode": "Pilih mode padding.",
+        "padding": "Padding harus bilangan bulat antara 0 dan 8192 px.",
+        "empty": "Tambahkan padding di minimal satu sisi.",
+        "background": "Pilih latar.",
+        "color": "Pilih warna yang valid."
       }
     }
   },
