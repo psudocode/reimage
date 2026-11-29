@@ -9,7 +9,10 @@ describe('groupToolsByCategory', () => {
   it('groups the registered tools by their declared category', () => {
     const groups = groupToolsByCategory(getRegisteredUIs());
     expect(groups.map((g) => [g.id, g.tools.map((tool) => tool.id)])).toEqual([
-      ['transform', ['resize', 'crop', 'rotate', 'merge', 'expand', 'watermark', 'remove-background']],
+      [
+        'transform',
+        ['resize', 'crop', 'rotate', 'merge', 'expand', 'watermark', 'remove-background'],
+      ],
       ['export', ['compress', 'convert', 'strip-metadata', 'images-to-pdf']],
       ['automate', ['pipeline']],
     ]);
