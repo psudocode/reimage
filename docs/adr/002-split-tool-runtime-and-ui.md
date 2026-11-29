@@ -22,7 +22,7 @@ Both carry the same `id`. Options types, defaults and `validate` live in a React
 Enforcement, so this does not depend on remembering:
 
 - ESLint `no-restricted-imports` bans `react`, `react-dom`, `*.tsx`, `ui.ts` and `uiRegistry.ts` in `src/core`, `src/codecs`, `runtimeRegistry.ts`, and each tool's `runtime.ts` and `options.ts`.
-- `size-limit` caps `image.worker-*.js` at 10 kB gzip (currently 5.1 kB).
+- `size-limit` caps `image.worker-*.js` at 12 kB gzip (raised from 10 kB when merge, watermark and expand landed).
 - `registry.test.ts` checks that both registries list the same ids in the same order.
 
 ## Consequences
@@ -30,4 +30,4 @@ Enforcement, so this does not depend on remembering:
 - Worker bundle: 20.7 kB → 12.3 kB raw (8.2 kB → 5.1 kB gzip), with no React inside.
 - A new tool adds two small files (`runtime.ts`, `ui.ts`) instead of one `index.ts`, and a line in each registry.
 - The `ImageTool` type and `registry.ts` are removed. Nothing outside this repo depends on them.
-- The 10 kB worker cap is a backstop, not a precise measure: the ESLint rule is the real guard. Raise the cap deliberately when tools legitimately grow the worker.
+- The 12 kB worker cap is a backstop, not a precise measure: the ESLint rule is the real guard. Raise the cap deliberately when tools legitimately grow the worker.
