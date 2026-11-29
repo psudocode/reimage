@@ -12,8 +12,11 @@ function getSession(): Promise<ort.InferenceSession> {
     // Copied to dist/ort/ by vite-plugin-static-copy. Only the plain CPU build (14 MiB)
     // is shipped: the WebGPU build is over Cloudflare Pages' 25 MiB per-file limit.
     ort.env.wasm.wasmPaths = '/ort/';
-    // COOP/COEP headers (public/_headers) enable SharedArrayBuffer, so use threads.
-    ort.env.wasm.numThreads = Math.min(4, navigator.hardwareConcurrency || 1);
+    // Single thread on purpose. Multi-threaded ORT spawns a pthread pool from inside this
+    // worker; when those nested workers fail to start (SharedArrayBuffer/COEP quirks, the
+    // service worker, Safari) `session.run` never settles and the job hangs forever at ~50%
+    // (AWDI01-61). One thread is slower but always finishes.
+    ort.env.wasm.numThreads = 1;
     const model = await readModel();
     return ort.InferenceSession.create(new Uint8Array(model), {
       executionProviders: ['wasm'],
