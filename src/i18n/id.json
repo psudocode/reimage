@@ -287,5 +287,12 @@
     "saving": "Memproses…",
     "combinedAlt": "Gambar gabungan",
     "combinedError": "Gagal menggabungkan: {message}"
+  },
+  "pwa": {
+    "updateAvailable": "Versi baru tersedia.",
+    "reload": "Muat ulang",
+    "later": "Nanti",
+    "offlineReady": "Siap dipakai offline.",
+    "dismiss": "Tutup"
   }
 }
