@@ -1,6 +1,7 @@
 import { compressUI } from './compress/ui.ts';
 import { convertUI } from './convert/ui.ts';
 import { cropUI } from './crop/ui.ts';
+import { rotateUI } from './rotate/ui.ts';
 import { pipelineUI } from './pipeline/ui.ts';
 import { imagesToPdfUI } from './images-to-pdf/ui.ts';
 import { mergeUI } from './merge/ui.ts';
@@ -18,6 +19,7 @@ const registeredUIs: ToolUI<any>[] = [
   convertUI,
   resizeUI,
   cropUI,
+  rotateUI,
   mergeUI,
   expandUI,
   watermarkUI,

@@ -17,6 +17,12 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="m3 21 7-7" />
     </>
   ),
+  rotate: (
+    <>
+      <path d="M21 12a9 9 0 1 1-3-6.7" />
+      <path d="M21 4v5h-5" />
+    </>
+  ),
   watermark: (
     <>
       <path d="M12 3s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.2 12 3 12 3Z" />

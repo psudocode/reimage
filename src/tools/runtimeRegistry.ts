@@ -2,6 +2,7 @@ import type { Env } from '../core/pipeline/types.ts';
 import { compressRuntime } from './compress/runtime.ts';
 import { convertRuntime } from './convert/runtime.ts';
 import { cropRuntime } from './crop/runtime.ts';
+import { rotateRuntime } from './rotate/runtime.ts';
 import { createPipelineRuntime } from './pipeline/runtime.ts';
 import { imagesToPdfRuntime } from './images-to-pdf/runtime.ts';
 import { mergeRuntime } from './merge/runtime.ts';
@@ -20,6 +21,7 @@ const registeredRuntimes: ToolRuntime<any>[] = [
   convertRuntime,
   resizeRuntime,
   cropRuntime,
+  rotateRuntime,
   mergeRuntime,
   expandRuntime,
   watermarkRuntime,
