@@ -28,11 +28,9 @@ export interface WorkspaceItem {
 export interface WorkspaceState {
   items: WorkspaceItem[];
   running: boolean;
-  /**
-   * The one image a many-to-one tool (merge, collage) made from every item. It
-   * belongs to the whole list, so adding or removing an item drops it.
-   */
+  /** The one file a batch tool (Images to PDF) makes out of every image. */
   combined?: ItemResult;
+  /** Why a many-to-one tool (merge) could not make its one image. */
   combinedError?: string;
 }
 
@@ -45,15 +43,13 @@ export type WorkspaceAction =
   | { type: 'begin' }
   | { type: 'progress'; id: string; fraction: number }
   | { type: 'result'; id: string; result: ItemResult }
-  | { type: 'failure'; id: string; message: string }
+  /** An image finished as one page of a combined file: done, but nothing to download. */
+  | { type: 'part'; id: string }
   | { type: 'combined'; result: ItemResult }
   | { type: 'combinedFailure'; message: string }
+  | { type: 'failure'; id: string; message: string }
   | { type: 'invalidate' }
   | { type: 'end' };
-
-function withoutCombined(state: WorkspaceState): WorkspaceState {
-  return { items: state.items, running: state.running };
-}
 
 function update(
   state: WorkspaceState,
@@ -66,17 +62,28 @@ function update(
 export function workspaceReducer(state: WorkspaceState, action: WorkspaceAction): WorkspaceState {
   switch (action.type) {
     case 'add':
-      return { ...withoutCombined(state), items: [...state.items, ...action.items] };
-    case 'remove':
+      // The combined file was made from the old set of images.
       return {
-        ...withoutCombined(state),
+        ...state,
+        combined: undefined,
+        combinedError: undefined,
+        items: [...state.items, ...action.items],
+      };
+    case 'remove':
+      // The combined file was made from the old set of images.
+      return {
+        ...state,
+        combined: undefined,
+        combinedError: undefined,
         items: state.items.filter((item) => item.id !== action.id),
       };
     case 'clear':
-      return { ...withoutCombined(state), items: [] };
+      return { ...state, combined: undefined, combinedError: undefined, items: [] };
     case 'begin':
       return {
         running: true,
+        combined: undefined,
+        combinedError: undefined,
         items: state.items.map((item) => ({
           ...item,
           status: 'processing',
@@ -97,20 +104,30 @@ export function workspaceReducer(state: WorkspaceState, action: WorkspaceAction)
         result: action.result,
         error: undefined,
       }));
+    case 'part':
+      return update(state, action.id, (item) => ({
+        ...item,
+        status: 'done',
+        progress: 1,
+        result: undefined,
+        error: undefined,
+      }));
+    case 'combined':
+      return { ...state, combined: action.result, combinedError: undefined };
+    case 'combinedFailure':
+      return { ...state, combinedError: action.message };
     case 'failure':
       return update(state, action.id, (item) => ({
         ...item,
         status: 'failed',
         error: action.message,
       }));
-    case 'combined':
-      return { ...state, combined: action.result, combinedError: undefined };
-    case 'combinedFailure':
-      return { ...state, combinedError: action.message };
     case 'invalidate':
       // Options changed: finished or failed items no longer match what is on screen.
       return {
-        ...withoutCombined(state),
+        ...state,
+        combined: undefined,
+        combinedError: undefined,
         items: state.items.map((item) =>
           item.status === 'done' || item.status === 'failed'
             ? { ...item, status: 'ready', progress: 0, result: undefined, error: undefined }

@@ -17,6 +17,7 @@ import {
 import type { ImageResult, InputImage, Job } from '../../core/pipeline/types.ts';
 import { createImagePool } from '../../core/workers/imagePool.ts';
 import { MAX_MERGE_IMAGES, MIN_MERGE_IMAGES } from '../../tools/merge/options.ts';
+import type { CombinePage } from '../../tools/types.ts';
 import { getRegisteredRuntimes, getToolRuntimeById } from '../../tools/runtimeRegistry.ts';
 import { extensionForMime, outputFileName, splitAcceptedFiles, uniqueFileName } from './files.ts';
 import { buildPipeline, COMBINED_NAME } from './pipeline.ts';
@@ -64,6 +65,14 @@ export const browserWorkspaceDeps: WorkspaceDeps = {
 function revokeItem(item: WorkspaceItem, deps: WorkspaceDeps) {
   deps.revokeObjectURL(item.previewUrl);
   if (item.result) deps.revokeObjectURL(item.result.url);
+}
+
+/** Pages (in the order the user sees them) of a many-to-one run. */
+function orderedPages(items: WorkspaceItem[], parts: Map<string, ImageResult>): CombinePage[] {
+  return items.flatMap((item) => {
+    const part = parts.get(item.id);
+    return part ? [{ blob: part.blob, width: part.width, height: part.height }] : [];
+  });
 }
 
 export function useWorkspace(deps: WorkspaceDeps = browserWorkspaceDeps) {
@@ -128,10 +137,10 @@ export function useWorkspace(deps: WorkspaceDeps = browserWorkspaceDeps) {
     [ensureRunner],
   );
 
-  /** A many-to-one tool (merge) turns the whole list into one image. */
-  const combining = getToolRuntimeById(toolId)?.kind === 'many-to-one';
+  /** A tool with `runMany` (merge) turns the whole list into one image in one task. */
+  const combining = getToolRuntimeById(toolId)?.runMany !== undefined;
   const itemCount = state.items.length;
-  /** i18n key when the list itself (not the options) rules a many-to-one tool out. */
+  /** i18n key when the list itself (not the options) rules such a tool out. */
   const combineError = combining
     ? itemCount < MIN_MERGE_IMAGES
       ? 'tools.merge.errors.needTwo'
@@ -144,7 +153,7 @@ export function useWorkspace(deps: WorkspaceDeps = browserWorkspaceDeps) {
     return combineError ? [...found, combineError] : found;
   }, [toolId, options, combineError]);
 
-  /** The merged image belongs to the whole list: free it before the list changes. */
+  /** The combined file belongs to the whole list: free it before the list changes. */
   const revokeCombined = useCallback(() => {
     const { combined } = stateRef.current;
     if (combined) depsRef.current.revokeObjectURL(combined.url);
@@ -172,32 +181,34 @@ export function useWorkspace(deps: WorkspaceDeps = browserWorkspaceDeps) {
     [revokeCombined],
   );
 
-  const removeItem = useCallback(
-    (id: string) => {
-      const item = stateRef.current.items.find((candidate) => candidate.id === id);
-      if (!item) return;
-      revokeCombined();
-      revokeItem(item, depsRef.current);
-      dispatch({ type: 'remove', id });
-    },
-    [revokeCombined],
-  );
+  const removeItem = useCallback((id: string) => {
+    const item = stateRef.current.items.find((candidate) => candidate.id === id);
+    if (!item) return;
+    revokeItem(item, depsRef.current);
+    const { combined } = stateRef.current;
+    if (combined) depsRef.current.revokeObjectURL(combined.url);
+    dispatch({ type: 'remove', id });
+  }, []);
 
   const clear = useCallback(() => {
-    revokeCombined();
     for (const item of stateRef.current.items) revokeItem(item, depsRef.current);
+    const { combined } = stateRef.current;
+    if (combined) depsRef.current.revokeObjectURL(combined.url);
     dispatch({ type: 'clear' });
-  }, [revokeCombined]);
+  }, []);
 
   const run = useCallback(async () => {
-    const { items, running } = stateRef.current;
+    const { items, running, combined } = stateRef.current;
     if (running || items.length === 0 || errors.length > 0) return;
     const d = depsRef.current;
 
     // Re-running replaces earlier results: free their blobs now.
     for (const item of items) if (item.result) d.revokeObjectURL(item.result.url);
-    revokeCombined();
+    if (combined) d.revokeObjectURL(combined.url);
 
+    const tool = getToolRuntimeById(toolId)!;
+    const combine = tool.kind === 'many-to-one' ? tool.combine : undefined;
+    const parts = new Map<string, ImageResult>();
     const pipeline = buildPipeline(toolId, options);
     const images: InputImage[] = items.map((item) => ({
       id: item.id,
@@ -222,8 +233,8 @@ export function useWorkspace(deps: WorkspaceDeps = browserWorkspaceDeps) {
       },
       onResult: (result) => {
         if (handleRef.current !== handle) return;
-        const extension = extensionForMime(result.blob.type);
         if (combining) {
+          const extension = extensionForMime(result.blob.type);
           dispatch({
             type: 'combined',
             result: {
@@ -238,11 +249,16 @@ export function useWorkspace(deps: WorkspaceDeps = browserWorkspaceDeps) {
           });
           return;
         }
+        if (combine) {
+          parts.set(result.imageId, result);
+          dispatch({ type: 'part', id: result.imageId });
+          return;
+        }
         const fileName = uniqueFileName(
           outputFileName(
             names.get(result.imageId) ?? 'image',
             pipeline.output.fileNamePattern,
-            extension,
+            extensionForMime(result.blob.type),
           ),
           usedNames,
         );
@@ -267,12 +283,35 @@ export function useWorkspace(deps: WorkspaceDeps = browserWorkspaceDeps) {
       },
     });
     handleRef.current = handle;
-    await handle.promise;
+    const outcome = await handle.promise;
+    if (combine && outcome.status === 'done' && handleRef.current === handle) {
+      try {
+        const blob = await combine(orderedPages(items, parts), options);
+        // Cancel or a new run may have happened while the file was being built.
+        if (handleRef.current === handle) {
+          dispatch({
+            type: 'combined',
+            result: {
+              url: d.createObjectURL(blob),
+              fileName: outputFileName('images', '{name}.{ext}', extensionForMime(blob.type)),
+              width: 0,
+              height: 0,
+              bytesAfter: blob.size,
+              downscaled: false,
+              targetMissed: false,
+            },
+          });
+        }
+      } catch (cause) {
+        const message = cause instanceof Error ? cause.message : String(cause);
+        for (const item of items) dispatch({ type: 'failure', id: item.id, message });
+      }
+    }
     if (handleRef.current === handle) {
       handleRef.current = null;
       dispatch({ type: 'end' });
     }
-  }, [toolId, options, errors, combining, ensureRunner, revokeCombined]);
+  }, [toolId, options, errors, combining, ensureRunner]);
 
   const cancel = useCallback(() => handleRef.current?.cancel(), []);
 
@@ -284,9 +323,8 @@ export function useWorkspace(deps: WorkspaceDeps = browserWorkspaceDeps) {
       runnerRef.current?.dispose();
       runnerRef.current = null;
       for (const item of stateRef.current.items) revokeItem(item, depsRef.current);
-      if (stateRef.current.combined) {
-        depsRef.current.revokeObjectURL(stateRef.current.combined.url);
-      }
+      const { combined } = stateRef.current;
+      if (combined) depsRef.current.revokeObjectURL(combined.url);
     },
     [],
   );
