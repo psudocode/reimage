@@ -27,7 +27,7 @@ describe('filterTools', () => {
   });
 
   it('returns every tool for a blank query and none for no match', () => {
-    expect(filterTools(getRegisteredUIs(), '', t)).toHaveLength(8);
+    expect(filterTools(getRegisteredUIs(), '', t)).toHaveLength(9);
     expect(filterTools(getRegisteredUIs(), 'zzz', t)).toEqual([]);
   });
 
