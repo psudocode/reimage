@@ -3,7 +3,10 @@ import { compressRuntime } from './compress/runtime.ts';
 import { convertRuntime } from './convert/runtime.ts';
 import { cropRuntime } from './crop/runtime.ts';
 import { createPipelineRuntime } from './pipeline/runtime.ts';
+import { imagesToPdfRuntime } from './images-to-pdf/runtime.ts';
+import { mergeRuntime } from './merge/runtime.ts';
 import { resizeRuntime } from './resize/runtime.ts';
+import { watermarkRuntime } from './watermark/runtime.ts';
 import { stripMetadataRuntime } from './strip-metadata/runtime.ts';
 import type { ToolRuntime } from './types.ts';
 
@@ -16,7 +19,10 @@ const registeredRuntimes: ToolRuntime<any>[] = [
   convertRuntime,
   resizeRuntime,
   cropRuntime,
+  mergeRuntime,
+  watermarkRuntime,
   stripMetadataRuntime,
+  imagesToPdfRuntime,
   // Last: it runs the others, and may not run itself.
   createPipelineRuntime((id) => getToolRuntimeById(id)),
 ];

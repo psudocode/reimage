@@ -19,7 +19,10 @@ const INPUT_CLASS = 'w-full rounded border border-slate-700 bg-transparent px-2 
 /** Keep the steps whose tool still exists: a preset saved by another version must not break the panel. */
 function usableSteps(steps: PipelineStep[]): PipelineStep[] {
   return steps.filter(
-    (step) => step.toolId !== PIPELINE_TOOL_ID && getToolRuntimeById(step.toolId),
+    (step) =>
+      step.toolId !== PIPELINE_TOOL_ID &&
+      getToolRuntimeById(step.toolId) &&
+      getToolRuntimeById(step.toolId)?.kind !== 'many-to-one',
   );
 }
 
@@ -161,7 +164,10 @@ export default function PipelinePanel({ value, onChange }: ToolPanelProps<Pipeli
   const { steps } = value;
   const errors =
     steps.length === 0 ? [] : validatePipelineSteps(value, getToolRuntimeById as never);
-  const addable = getRegisteredRuntimes().filter((tool) => tool.id !== PIPELINE_TOOL_ID);
+  // Many-to-one tools (merge, images to PDF) take every image at once, so they can't be a step.
+  const addable = getRegisteredRuntimes().filter(
+    (tool) => tool.id !== PIPELINE_TOOL_ID && tool.kind !== 'many-to-one',
+  );
   const setSteps = (next: PipelineStep[]) => onChange({ ...value, steps: next });
 
   return (

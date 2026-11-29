@@ -116,6 +116,66 @@
         "edges": "Tiap sisi harus 0 sampai 99, dan sisi yang berlawanan harus menyisakan sebagian gambar."
       }
     },
+    "merge": {
+      "label": "Gabung & kolase",
+      "description": "Gabungkan semua gambar jadi satu: berdampingan, bertumpuk, atau grid. Gambar tidak pernah diperbesar.",
+      "layout": "Tata letak",
+      "layoutHorizontal": "Berdampingan",
+      "layoutVertical": "Bertumpuk",
+      "layoutGrid": "Grid",
+      "columns": "Kolom",
+      "gap": "Jarak (px)",
+      "background": "Latar belakang",
+      "transparent": "Latar transparan",
+      "transparentHint": "Disimpan sebagai PNG supaya transparansinya tetap ada.",
+      "sizeHint": "Urutan gambar mengikuti daftar. Kalau hasilnya terlalu besar untuk perangkatmu, semuanya diperkecil agar muat.",
+      "errors": {
+        "layout": "Pilih tata letak.",
+        "columns": "Kolom harus bilangan bulat dari 2 sampai 8.",
+        "gap": "Jarak harus bilangan bulat dari 0 sampai 200.",
+        "background": "Pilih warna, atau pakai latar transparan.",
+        "needTwo": "Tambahkan minimal dua gambar untuk digabung.",
+        "tooMany": "Gabungkan maksimal 50 gambar sekaligus."
+      }
+    },
+    "watermark": {
+      "label": "Watermark",
+      "description": "Bubuhkan teks atau logo pada gambar. Ukurannya relatif, jadi gambar berbagai ukuran tampil seragam.",
+      "modeText": "Teks",
+      "modeImage": "Logo",
+      "text": "Teks watermark",
+      "color": "Warna",
+      "logo": "Gambar logo",
+      "logoHint": "Disarankan PNG dengan latar transparan. File tetap di perangkatmu.",
+      "size": {
+        "text": "Ukuran teks",
+        "image": "Lebar logo"
+      },
+      "opacity": "Opasitas",
+      "position": "Posisi",
+      "margin": "Margin",
+      "positions": {
+        "top-left": "Kiri atas",
+        "top-center": "Tengah atas",
+        "top-right": "Kanan atas",
+        "middle-left": "Tengah kiri",
+        "center": "Tengah",
+        "middle-right": "Tengah kanan",
+        "bottom-left": "Kiri bawah",
+        "bottom-center": "Tengah bawah",
+        "bottom-right": "Kanan bawah"
+      },
+      "errors": {
+        "mode": "Pilih teks atau logo.",
+        "text": "Isi teks maksimal 200 karakter.",
+        "color": "Pilih warna yang valid.",
+        "logo": "Pilih file gambar untuk logo.",
+        "size": "Ukuran harus antara 1 dan 100.",
+        "opacity": "Opasitas harus antara 1 dan 100.",
+        "margin": "Margin harus antara 0 dan 25.",
+        "position": "Pilih posisi."
+      }
+    },
     "stripMetadata": {
       "label": "Hapus metadata",
       "description": "Buang data tersembunyi di dalam foto sebelum dibagikan. Gambarnya sendiri tetap terlihat sama.",
@@ -125,6 +185,30 @@
       "quality": "Kualitas",
       "qualityHint": "JPEG, WebP, dan AVIF disimpan ulang tanpa metadata, jadi kualitas tinggi menjaganya tetap tajam. PNG tetap lossless.",
       "errors": {
+        "quality": "Kualitas harus antara 1 dan 100."
+      }
+    },
+    "imagesToPdf": {
+      "label": "Gambar ke PDF",
+      "description": "Gabungkan semua gambar jadi satu PDF, satu gambar per halaman. Dibuat di browser kamu; tidak ada yang diunggah.",
+      "pageSize": "Ukuran halaman",
+      "sizes": {
+        "fit": "Sesuai gambar",
+        "a4": "A4",
+        "letter": "Letter"
+      },
+      "margin": "Margin",
+      "margins": {
+        "none": "Tanpa",
+        "small": "Kecil",
+        "large": "Besar"
+      },
+      "quality": "Kualitas gambar",
+      "qualityHint": "Halaman disimpan sebagai JPEG. Kualitas lebih rendah membuat PDF lebih kecil.",
+      "orderHint": "Halaman mengikuti urutan gambar kamu. Hapus gambar untuk tidak menyertakannya.",
+      "errors": {
+        "pageSize": "Pilih ukuran halaman.",
+        "margin": "Pilih margin.",
         "quality": "Kualitas harus antara 1 dan 100."
       }
     },
@@ -165,6 +249,9 @@
     "upload": "Unggah",
     "apply": "Terapkan",
     "download": "Unduh",
+    "downloadZip": "Unduh semua (ZIP)",
+    "zipping": "Membuat ZIP…",
+    "zipError": "Gagal membuat ZIP: {message}",
     "before": "Sebelum",
     "after": "Sesudah",
     "compareLabel": "Sebelum dan sesudah",
@@ -197,6 +284,8 @@
       "sw": "kiri bawah",
       "w": "kiri"
     },
-    "saving": "Memproses…"
+    "saving": "Memproses…",
+    "combinedAlt": "Gambar gabungan",
+    "combinedError": "Gagal menggabungkan: {message}"
   }
 }

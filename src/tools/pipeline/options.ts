@@ -20,7 +20,7 @@ export function validatePipelineSteps(options: PipelineToolOptions, getTool: Too
   const errors: string[] = [];
   for (const step of steps) {
     const tool = step.toolId === PIPELINE_TOOL_ID ? undefined : getTool(step.toolId);
-    if (!tool) {
+    if (!tool || tool.kind === 'many-to-one') {
       errors.push('tools.pipeline.errors.unknownTool');
       continue;
     }

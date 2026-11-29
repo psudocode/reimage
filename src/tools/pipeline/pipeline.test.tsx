@@ -67,6 +67,13 @@ describe('pipeline options', () => {
     expect(validatePipelineSteps({ steps }, lookup)).toEqual(['a.bad']);
   });
 
+  it('rejects many-to-one tools', () => {
+    const map = new Map([['m', { ...fakeTool('m'), kind: 'many-to-one' as const }]]);
+    expect(
+      validatePipelineSteps({ steps: [{ toolId: 'm', options: {} }] }, (id) => map.get(id)),
+    ).toEqual(['tools.pipeline.errors.unknownTool']);
+  });
+
   it('limits the number of steps', () => {
     const steps = Array.from({ length: 11 }, () => ({ toolId: 'a', options: {} }));
     expect(validatePipelineSteps({ steps }, lookup)).toEqual(['tools.pipeline.errors.tooMany']);
@@ -204,9 +211,11 @@ describe('pipeline panel', () => {
     });
   });
 
-  it('does not offer the pipeline tool as a step', () => {
+  it('does not offer the pipeline or many-to-one tools as a step', () => {
     view({ steps: [] });
     expect(screen.queryByRole('option', { name: 'Pipelines' })).toBeNull();
+    expect(screen.queryByRole('option', { name: 'Merge' })).toBeNull();
+    expect(screen.queryByRole('option', { name: 'Images to PDF' })).toBeNull();
   });
 
   it('reorders and removes steps', () => {

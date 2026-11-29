@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { JobEvents, JobHandle, JobOutcome } from '../../core/job/JobRunner.ts';
-import type { PreviewRequest } from '../../core/job/JobRunner.ts';
+import type { PreviewManyRequest, PreviewRequest } from '../../core/job/JobRunner.ts';
 import type { ImageResult, Job } from '../../core/pipeline/types.ts';
 import { LocaleContext, type Locale } from '../../i18n/index.ts';
 import { Workspace } from './Workspace.tsx';
@@ -15,6 +15,12 @@ interface Harness {
   dispose: ReturnType<typeof vi.fn>;
   createRunner: ReturnType<typeof vi.fn>;
   revoked: string[];
+  saved: Array<{ blob: Blob; fileName: string }>;
+  manyPreviews: Array<{
+    request: PreviewManyRequest;
+    resolve(result: ImageResult): void;
+    reject(error: Error): void;
+  }>;
   previews: Array<{
     request: PreviewRequest;
     resolve(result: ImageResult): void;
@@ -29,7 +35,9 @@ function makeHarness(): Harness {
   const jobs: Job[] = [];
   const events: JobEvents[] = [];
   const revoked: string[] = [];
+  const saved: Harness['saved'] = [];
   const previews: Harness['previews'] = [];
+  const manyPreviews: Harness['manyPreviews'] = [];
   const cancel = vi.fn();
   const dispose = vi.fn();
   let settle: (outcome: JobOutcome) => void = () => {};
@@ -49,17 +57,24 @@ function makeHarness(): Harness {
         previews.push({ request, resolve, reject });
       });
     },
+    previewMany(request) {
+      return new Promise<ImageResult>((resolve, reject) => {
+        manyPreviews.push({ request, resolve, reject });
+      });
+    },
     dispose,
   };
   const createRunner = vi.fn(() => runner);
 
   const harness: Harness = {
     jobs,
+    manyPreviews,
     events,
     cancel,
     dispose,
     createRunner,
     revoked,
+    saved,
     previews,
     finish: (status) => settle({ jobId: jobs.at(-1)!.id, status, results: [], failures: [] }),
     deps: {
@@ -67,6 +82,7 @@ function makeHarness(): Harness {
       createId: () => `id-${(counter += 1)}`,
       createObjectURL: () => `blob:url-${(urls += 1)}`,
       revokeObjectURL: (url) => revoked.push(url),
+      saveBlob: (blob, fileName) => saved.push({ blob, fileName }),
     },
   };
   return harness;
@@ -252,6 +268,24 @@ describe('Workspace', () => {
     ]);
   });
 
+  it('downloads all finished images as one ZIP', async () => {
+    const { harness, add } = setup();
+    add(image('a.jpg'), image('b.jpg'));
+    await screen.findByRole('radio', { name: /Fixed quality/ });
+    expect(screen.queryByRole('button', { name: /ZIP/ })).not.toBeInTheDocument();
+    fireEvent.click(apply());
+    const [first, second] = harness.jobs[0]!.images;
+    act(() => {
+      harness.events[0]!.onResult?.(imageResult(first!.id, 400));
+      harness.events[0]!.onResult?.(imageResult(second!.id, 600));
+      harness.finish('done');
+    });
+    fireEvent.click(await screen.findByRole('button', { name: /ZIP/ }));
+    await waitFor(() => expect(harness.saved).toHaveLength(1));
+    expect(harness.saved[0]!.fileName).toBe('reimage.zip');
+    expect(harness.saved[0]!.blob.type).toBe('application/zip');
+  });
+
   it('flags results that missed the target or were made smaller to fit', async () => {
     const { harness, add } = setup();
     add(image('a.jpg'));
@@ -394,6 +428,51 @@ describe('Workspace', () => {
     );
   });
 
+  it('turns the whole batch into one PDF, with pages in list order', async () => {
+    const { harness, add } = setup();
+    add(image('a.jpg'), image('b.jpg'));
+    await screen.findByRole('radio', { name: /Fixed quality/ });
+    fireEvent.click(tool('Images to PDF'));
+    fireEvent.change(await screen.findByLabelText('Page size'), { target: { value: 'a4' } });
+    fireEvent.click(apply());
+
+    const job = harness.jobs[0]!;
+    expect(job.pipeline.steps[0]).toMatchObject({
+      toolId: 'images-to-pdf',
+      options: { pageSize: 'a4' },
+    });
+    expect(job.pipeline.output).toMatchObject({ format: 'jpeg', quality: 85 });
+
+    const [first, second] = job.images;
+    act(() => {
+      // Results may arrive in any order; pages must follow the list.
+      harness.events[0]!.onResult?.(imageResult(second!.id, 300, { width: 20, height: 10 }));
+      harness.events[0]!.onResult?.(imageResult(first!.id, 200, { width: 10, height: 10 }));
+      harness.finish('done');
+    });
+
+    const link = await screen.findByRole('link', { name: /Download/ });
+    expect(link).toHaveAttribute('download', 'images.pdf');
+    // Per-page JPEGs are not offered as downloads.
+    expect(screen.getAllByRole('link', { name: /Download/ })).toHaveLength(1);
+  });
+
+  it('frees the PDF when the options change', async () => {
+    const { harness, add } = setup();
+    add(image('a.jpg'));
+    await screen.findByRole('radio', { name: /Fixed quality/ });
+    fireEvent.click(tool('Images to PDF'));
+    fireEvent.click(apply());
+    act(() => {
+      harness.events[0]!.onResult?.(imageResult(harness.jobs[0]!.images[0]!.id, 200));
+      harness.finish('done');
+    });
+    await screen.findByRole('link', { name: /Download/ });
+    fireEvent.change(screen.getByLabelText('Page size'), { target: { value: 'letter' } });
+    expect(await screen.findByRole('button', { name: 'Apply' })).toBeInTheDocument();
+    expect(harness.revoked.length).toBeGreaterThan(0);
+  });
+
   it('hides the quality slider and sends no quality for PNG', async () => {
     const { harness, add } = setup();
     add(image('a.jpg'));
@@ -516,6 +595,104 @@ describe('Workspace', () => {
     fireEvent.keyDown(box, { key: 'ArrowRight' });
     expect(screen.getByLabelText('Trim left (%)')).toHaveValue(1);
     expect(screen.getByLabelText('Trim right (%)')).toHaveValue(9);
+  });
+
+  describe('merge & collage', () => {
+    const openMerge = async (add: (...files: File[]) => void, ...files: File[]) => {
+      add(...files);
+      await screen.findByRole('radio', { name: /Fixed quality/ });
+      fireEvent.change(screen.getByRole('searchbox', { name: 'Search tools' }), {
+        target: { value: 'merge' },
+      });
+      fireEvent.click(tool('Merge & collage'));
+      await screen.findByRole('radio', { name: 'Side by side' });
+    };
+
+    it('needs two images before it can apply', async () => {
+      const { add } = setup();
+      await openMerge(add, image('a.jpg'));
+      expect(apply()).toBeDisabled();
+      expect(screen.getByRole('alert')).toHaveTextContent('Add at least two images to merge.');
+      add(image('b.jpg'));
+      await waitFor(() => expect(apply()).toBeEnabled());
+    });
+
+    it('runs one combined job and offers ONE download for the whole list', async () => {
+      const { harness, add } = setup();
+      await openMerge(add, image('a.jpg'), image('b.png', 'image/png'));
+      fireEvent.click(screen.getByRole('radio', { name: 'Stacked' }));
+
+      fireEvent.click(apply());
+
+      const job = harness.jobs[0]!;
+      expect(job.combine).toBe(true);
+      expect(job.images).toHaveLength(2);
+      expect(job.pipeline.steps).toEqual([
+        { toolId: 'merge', options: expect.objectContaining({ layout: 'vertical' }) },
+      ]);
+
+      act(() => {
+        harness.events[0]!.onResult?.(
+          imageResult(job.id, 700, { width: 300, height: 500, bytesBefore: 2000 }),
+        );
+        harness.finish('done');
+      });
+
+      const link = await screen.findByRole('link', { name: /Download/ });
+      expect(link).toHaveAttribute('download', 'merged-reimage.jpg');
+      // Real numbers: both inputs together (2.0 KB) down to the merged file.
+      expect(screen.getByText(/2\.0 KB →/)).toBeInTheDocument();
+      expect(screen.getByText(/300×500/)).toBeInTheDocument();
+      expect(screen.getByRole('img', { name: 'Merged image' })).toBeInTheDocument();
+      // The list still shows two untouched originals.
+      expect(screen.queryByText(/2 done/)).not.toBeInTheDocument();
+    });
+
+    it('drops the merged image when an image is added, and frees its URL', async () => {
+      const { harness, add } = setup();
+      await openMerge(add, image('a.jpg'), image('b.jpg'));
+      fireEvent.click(apply());
+      const job = harness.jobs[0]!;
+      act(() => {
+        harness.events[0]!.onResult?.(imageResult(job.id, 700));
+        harness.finish('done');
+      });
+      await screen.findByRole('link', { name: /Download/ });
+
+      const before = harness.revoked.length;
+      add(image('c.jpg'));
+      await waitFor(() => expect(apply()).toBeInTheDocument());
+      expect(screen.queryByRole('link', { name: /Download/ })).not.toBeInTheDocument();
+      expect(harness.revoked.length).toBeGreaterThan(before);
+    });
+
+    it('shows a failed merge', async () => {
+      const { harness, add } = setup();
+      await openMerge(add, image('a.jpg'), image('b.jpg'));
+      fireEvent.click(apply());
+      const job = harness.jobs[0]!;
+      act(() => {
+        harness.events[0]!.onFailure?.({ imageId: job.id, error: new Error('out of memory') });
+        harness.finish('failed');
+      });
+      expect(await screen.findByText('Could not merge: out of memory')).toBeInTheDocument();
+      expect(apply()).toBeEnabled();
+    });
+
+    it('previews all the images as one picture', async () => {
+      const { harness, add } = setup();
+      await openMerge(add, image('a.jpg'), image('b.jpg'));
+      await waitFor(() => expect(harness.manyPreviews).toHaveLength(1));
+      expect(harness.manyPreviews[0]!.request.files).toHaveLength(2);
+      expect(harness.manyPreviews[0]!.request.pipeline.steps[0]).toMatchObject({ toolId: 'merge' });
+      await act(async () =>
+        harness.manyPreviews[0]!.resolve(
+          imageResult('p', 500, { width: 100, height: 50, previewScale: 0.5 }),
+        ),
+      );
+      expect(await screen.findByRole('img', { name: 'Merged image' })).toBeInTheDocument();
+      expect(screen.queryByRole('slider', { name: 'Before and after' })).not.toBeInTheDocument();
+    });
   });
 
   it('localises the editor', async () => {
