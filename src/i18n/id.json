@@ -166,7 +166,10 @@
       "color": "Warna",
       "logo": "Gambar logo",
       "logoHint": "Disarankan PNG dengan latar transparan. File tetap di perangkatmu.",
-      "size": { "text": "Ukuran teks", "image": "Lebar logo" },
+      "size": {
+        "text": "Ukuran teks",
+        "image": "Lebar logo"
+      },
       "opacity": "Opasitas",
       "position": "Posisi",
       "margin": "Margin",
@@ -227,11 +230,57 @@
         "margin": "Pilih margin.",
         "quality": "Kualitas harus antara 1 dan 100."
       }
+    },
+    "expand": {
+      "label": "Perluas kanvas",
+      "description": "Tambah ruang di sekeliling gambar, diisi warna atau dibiarkan transparan. Padding dalam piksel.",
+      "modeAll": "Semua sisi",
+      "modeSides": "Per sisi",
+      "padding": "Padding (px)",
+      "top": "Atas (px)",
+      "right": "Kanan (px)",
+      "bottom": "Bawah (px)",
+      "left": "Kiri (px)",
+      "background": "Latar",
+      "bgTransparent": "Transparan",
+      "bgColor": "Warna",
+      "color": "Warna isi",
+      "transparentHint": "Transparan butuh PNG, WebP, atau AVIF. JPEG tidak mendukung transparansi, jadi diisi putih.",
+      "errors": {
+        "mode": "Pilih mode padding.",
+        "padding": "Padding harus bilangan bulat antara 0 dan 8192 px.",
+        "empty": "Tambahkan padding di minimal satu sisi.",
+        "background": "Pilih latar.",
+        "color": "Pilih warna yang valid."
+      }
+    },
+    "pipeline": {
+      "label": "Pipeline",
+      "description": "Rangkai beberapa tool dalam satu proses, lalu simpan rangkaiannya sebagai preset.",
+      "empty": "Belum ada langkah. Tambahkan tool untuk mulai.",
+      "addStep": "Tambah langkah",
+      "moveUp": "Naik",
+      "moveDown": "Turun",
+      "removeStep": "Hapus langkah",
+      "presets": "Preset",
+      "presetsHint": "Disimpan di browser ini saja. Tidak ada yang diunggah.",
+      "presetName": "Nama preset",
+      "savePreset": "Simpan",
+      "loadPreset": "Muat",
+      "deletePreset": "Hapus",
+      "noPresets": "Belum ada preset tersimpan.",
+      "storageError": "Browser ini memblokir penyimpanan preset. Pipeline tetap berfungsi.",
+      "errors": {
+        "empty": "Tambahkan minimal satu langkah.",
+        "tooMany": "Satu pipeline maksimal 10 langkah.",
+        "unknownTool": "Ada langkah yang memakai tool yang tidak tersedia."
+      }
     }
   },
   "categories": {
     "transform": "Ubah",
-    "export": "Ekspor"
+    "export": "Ekspor",
+    "automate": "Otomatis"
   },
   "editor": {
     "railLabel": "Kategori alat",
@@ -242,6 +291,9 @@
     "upload": "Unggah",
     "apply": "Terapkan",
     "download": "Unduh",
+    "downloadZip": "Unduh semua (ZIP)",
+    "zipping": "Membuat ZIP…",
+    "zipError": "Gagal membuat ZIP: {message}",
     "before": "Sebelum",
     "after": "Sesudah",
     "compareLabel": "Sebelum dan sesudah",
@@ -277,5 +329,12 @@
     "saving": "Memproses…",
     "combinedAlt": "Gambar gabungan",
     "combinedError": "Gagal menggabungkan: {message}"
+  },
+  "pwa": {
+    "updateAvailable": "Versi baru tersedia.",
+    "reload": "Muat ulang",
+    "later": "Nanti",
+    "offlineReady": "Siap dipakai offline.",
+    "dismiss": "Tutup"
   }
 }

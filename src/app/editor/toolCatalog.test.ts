@@ -9,8 +9,9 @@ describe('groupToolsByCategory', () => {
   it('groups the registered tools by their declared category', () => {
     const groups = groupToolsByCategory(getRegisteredUIs());
     expect(groups.map((g) => [g.id, g.tools.map((tool) => tool.id)])).toEqual([
-      ['transform', ['resize', 'crop', 'rotate', 'merge', 'watermark']],
+      ['transform', ['resize', 'crop', 'rotate', 'merge', 'expand', 'watermark']],
       ['export', ['compress', 'convert', 'strip-metadata', 'images-to-pdf']],
+      ['automate', ['pipeline']],
     ]);
   });
 
@@ -27,7 +28,7 @@ describe('filterTools', () => {
   });
 
   it('returns every tool for a blank query and none for no match', () => {
-    expect(filterTools(getRegisteredUIs(), '', t)).toHaveLength(9);
+    expect(filterTools(getRegisteredUIs(), '', t)).toHaveLength(11);
     expect(filterTools(getRegisteredUIs(), 'zzz', t)).toEqual([]);
   });
 

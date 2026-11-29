@@ -29,6 +29,12 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M9.5 14a2.5 2.5 0 0 0 2.5 2.5" />
     </>
   ),
+  expand: (
+    <>
+      <rect x="8" y="8" width="8" height="8" rx="1" />
+      <rect x="3" y="3" width="18" height="18" rx="2" strokeDasharray="3 3" />
+    </>
+  ),
   compress: (
     <>
       <path d="m4 14 6 0 0 6" />
@@ -60,6 +66,13 @@ const PATHS: Record<IconName, ReactNode> = {
     <>
       <path d="M12 3 4 6v6c0 4.5 3.2 8 8 9 4.8-1 8-4.5 8-9V6l-8-3Z" />
       <path d="m9 12 2 2 4-4" />
+    </>
+  ),
+  pipeline: (
+    <>
+      <rect x="3" y="3" width="6" height="6" rx="1" />
+      <rect x="15" y="15" width="6" height="6" rx="1" />
+      <path d="M9 6h6a3 3 0 0 1 3 3v6" />
     </>
   ),
   upload: (

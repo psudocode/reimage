@@ -166,7 +166,10 @@
       "color": "Color",
       "logo": "Logo image",
       "logoHint": "PNG with a transparent background works best. The file stays on your device.",
-      "size": { "text": "Text size", "image": "Logo width" },
+      "size": {
+        "text": "Text size",
+        "image": "Logo width"
+      },
       "opacity": "Opacity",
       "position": "Position",
       "margin": "Margin",
@@ -227,11 +230,57 @@
         "margin": "Choose a margin.",
         "quality": "Quality must be between 1 and 100."
       }
+    },
+    "expand": {
+      "label": "Expand canvas",
+      "description": "Add space around the image, filled with a colour or left transparent. Padding is in pixels.",
+      "modeAll": "All sides",
+      "modeSides": "Per side",
+      "padding": "Padding (px)",
+      "top": "Top (px)",
+      "right": "Right (px)",
+      "bottom": "Bottom (px)",
+      "left": "Left (px)",
+      "background": "Background",
+      "bgTransparent": "Transparent",
+      "bgColor": "Colour",
+      "color": "Fill colour",
+      "transparentHint": "Transparent needs PNG, WebP or AVIF. JPEG has no transparency, so it is filled with white.",
+      "errors": {
+        "mode": "Choose a padding mode.",
+        "padding": "Padding must be a whole number between 0 and 8192 px.",
+        "empty": "Add padding on at least one side.",
+        "background": "Choose a background.",
+        "color": "Pick a valid colour."
+      }
+    },
+    "pipeline": {
+      "label": "Pipelines",
+      "description": "Chain several tools into one run, and save the chain as a preset for next time.",
+      "empty": "No steps yet. Add a tool to start.",
+      "addStep": "Add a step",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "removeStep": "Remove step",
+      "presets": "Presets",
+      "presetsHint": "Saved in this browser only. Nothing is uploaded.",
+      "presetName": "Preset name",
+      "savePreset": "Save",
+      "loadPreset": "Load",
+      "deletePreset": "Delete",
+      "noPresets": "No saved presets yet.",
+      "storageError": "This browser blocked saving presets. Pipelines still work.",
+      "errors": {
+        "empty": "Add at least one step.",
+        "tooMany": "A pipeline can have at most 10 steps.",
+        "unknownTool": "A step uses a tool that is not available."
+      }
     }
   },
   "categories": {
     "transform": "Transform",
-    "export": "Export"
+    "export": "Export",
+    "automate": "Automate"
   },
   "editor": {
     "railLabel": "Tool categories",
@@ -242,6 +291,9 @@
     "upload": "Upload",
     "apply": "Apply",
     "download": "Download",
+    "downloadZip": "Download all (ZIP)",
+    "zipping": "Zipping…",
+    "zipError": "Could not create ZIP: {message}",
     "before": "Before",
     "after": "After",
     "compareLabel": "Before and after",
@@ -277,5 +329,12 @@
     "saving": "Working…",
     "combinedAlt": "Merged image",
     "combinedError": "Could not merge: {message}"
+  },
+  "pwa": {
+    "updateAvailable": "A new version is available.",
+    "reload": "Reload",
+    "later": "Later",
+    "offlineReady": "Ready to work offline.",
+    "dismiss": "Dismiss"
   }
 }

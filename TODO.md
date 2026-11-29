@@ -16,18 +16,18 @@
 - [x] **Convert** tool (JPG, PNG, WebP, AVIF; HEIC input where supported)
 - [x] **Resize** tool (pixels, percentage, presets)
 - [x] **Crop** tool (free crop + fixed ratio presets)
-- [ ] Batch processing + ZIP export (`fflate`)
-- [ ] PWA + offline support (`vite-plugin-pwa`)
+- [x] Batch processing + ZIP export (`fflate`)
+- [x] PWA + offline support (`vite-plugin-pwa`)
 - [x] SEO landing pages + Playwright E2E, privacy, and accessibility (`axe-core`) tests
 
 ## Phase 2: v1
 
 - [x] Rotate & flip with automatic EXIF orientation fix
-- [ ] Expand canvas (padding / background color)
+- [x] Expand canvas (padding / background color)
 - [x] Merge & collage (side by side, stacked, grid)
 - [x] Watermark (text or logo)
 - [x] Strip metadata (EXIF & GPS)
-- [ ] Pipelines (chain steps + IndexedDB presets via `idb-keyval`)
+- [x] Pipelines (chain steps + IndexedDB presets via `idb-keyval`)
 
 ## Phase 3: Later
 
