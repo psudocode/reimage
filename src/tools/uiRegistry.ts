@@ -6,6 +6,7 @@ import { pipelineUI } from './pipeline/ui.ts';
 import { imagesToPdfUI } from './images-to-pdf/ui.ts';
 import { mergeUI } from './merge/ui.ts';
 import { expandUI } from './expand/ui.ts';
+import { removeBackgroundUI } from './remove-background/ui.ts';
 import { resizeUI } from './resize/ui.ts';
 import { watermarkUI } from './watermark/ui.ts';
 import { stripMetadataUI } from './strip-metadata/ui.ts';
@@ -25,6 +26,7 @@ const registeredUIs: ToolUI<any>[] = [
   watermarkUI,
   stripMetadataUI,
   imagesToPdfUI,
+  removeBackgroundUI,
   pipelineUI,
 ];
 

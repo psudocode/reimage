@@ -7,6 +7,7 @@ import { createPipelineRuntime } from './pipeline/runtime.ts';
 import { imagesToPdfRuntime } from './images-to-pdf/runtime.ts';
 import { mergeRuntime } from './merge/runtime.ts';
 import { expandRuntime } from './expand/runtime.ts';
+import { removeBackgroundRuntime } from './remove-background/runtime.ts';
 import { resizeRuntime } from './resize/runtime.ts';
 import { watermarkRuntime } from './watermark/runtime.ts';
 import { stripMetadataRuntime } from './strip-metadata/runtime.ts';
@@ -27,6 +28,7 @@ const registeredRuntimes: ToolRuntime<any>[] = [
   watermarkRuntime,
   stripMetadataRuntime,
   imagesToPdfRuntime,
+  removeBackgroundRuntime,
   // Last: it runs the others, and may not run itself.
   createPipelineRuntime((id) => getToolRuntimeById(id)),
 ];

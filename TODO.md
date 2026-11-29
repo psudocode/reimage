@@ -31,7 +31,7 @@
 
 ## Phase 3: Later
 
-- [ ] Browser-based background removal (ML)
+- [x] Browser-based background removal (ML)
 - [x] Before/after comparison slider
 - [x] Images to PDF
 - [ ] Additional languages
