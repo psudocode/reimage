@@ -5,6 +5,7 @@ import { cropRuntime } from './crop/runtime.ts';
 import { createPipelineRuntime } from './pipeline/runtime.ts';
 import { imagesToPdfRuntime } from './images-to-pdf/runtime.ts';
 import { mergeRuntime } from './merge/runtime.ts';
+import { expandRuntime } from './expand/runtime.ts';
 import { resizeRuntime } from './resize/runtime.ts';
 import { watermarkRuntime } from './watermark/runtime.ts';
 import { stripMetadataRuntime } from './strip-metadata/runtime.ts';
@@ -20,6 +21,7 @@ const registeredRuntimes: ToolRuntime<any>[] = [
   resizeRuntime,
   cropRuntime,
   mergeRuntime,
+  expandRuntime,
   watermarkRuntime,
   stripMetadataRuntime,
   imagesToPdfRuntime,
