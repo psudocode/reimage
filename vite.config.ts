@@ -10,7 +10,6 @@ export default defineConfig({
     VitePWA({
       // 'prompt': a new version waits until the user accepts, so a reload never kills a running job.
       registerType: 'prompt',
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'reimage',
         short_name: 'reimage',
@@ -56,6 +55,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    exclude: ['e2e/**', 'node_modules/**', 'dist/**'],
     setupFiles: ['./src/test/setup.ts'],
   },
 });

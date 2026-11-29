@@ -115,6 +115,125 @@
         "position": "Position must be between 0 and 100.",
         "edges": "Each edge must be 0 to 99, and opposite edges must leave part of the image."
       }
+    },
+    "merge": {
+      "label": "Merge & collage",
+      "description": "Join all your images into one: side by side, stacked, or in a grid. Pictures are never enlarged.",
+      "layout": "Layout",
+      "layoutHorizontal": "Side by side",
+      "layoutVertical": "Stacked",
+      "layoutGrid": "Grid",
+      "columns": "Columns",
+      "gap": "Gap (px)",
+      "background": "Background",
+      "transparent": "Transparent background",
+      "transparentHint": "Saved as PNG so the transparency is kept.",
+      "sizeHint": "Pictures keep their order in the list. If the result would be too big for your device, everything is shrunk to fit.",
+      "errors": {
+        "layout": "Choose a layout.",
+        "columns": "Columns must be a whole number from 2 to 8.",
+        "gap": "Gap must be a whole number from 0 to 200.",
+        "background": "Pick a colour, or use a transparent background.",
+        "needTwo": "Add at least two images to merge.",
+        "tooMany": "Merge at most 50 images at once."
+      }
+    },
+    "watermark": {
+      "label": "Watermark",
+      "description": "Stamp text or your logo on the image. Sizes are relative, so a batch of different sizes looks the same.",
+      "modeText": "Text",
+      "modeImage": "Logo",
+      "text": "Watermark text",
+      "color": "Color",
+      "logo": "Logo image",
+      "logoHint": "PNG with a transparent background works best. The file stays on your device.",
+      "size": {
+        "text": "Text size",
+        "image": "Logo width"
+      },
+      "opacity": "Opacity",
+      "position": "Position",
+      "margin": "Margin",
+      "positions": {
+        "top-left": "Top left",
+        "top-center": "Top center",
+        "top-right": "Top right",
+        "middle-left": "Middle left",
+        "center": "Center",
+        "middle-right": "Middle right",
+        "bottom-left": "Bottom left",
+        "bottom-center": "Bottom center",
+        "bottom-right": "Bottom right"
+      },
+      "errors": {
+        "mode": "Choose text or logo.",
+        "text": "Enter a text of up to 200 characters.",
+        "color": "Choose a valid color.",
+        "logo": "Choose an image file for the logo.",
+        "size": "Size must be between 1 and 100.",
+        "opacity": "Opacity must be between 1 and 100.",
+        "margin": "Margin must be between 0 and 25.",
+        "position": "Choose a position."
+      }
+    },
+    "stripMetadata": {
+      "label": "Strip metadata",
+      "description": "Remove the hidden data inside a photo before you share it. The picture itself looks the same.",
+      "removesLocation": "GPS location and map coordinates",
+      "removesCamera": "Camera, phone model, lens and date taken",
+      "removesOther": "Embedded thumbnails, XMP and IPTC details",
+      "quality": "Quality",
+      "qualityHint": "JPEG, WebP and AVIF are saved again without the metadata, so a high quality keeps them sharp. PNG stays lossless.",
+      "errors": {
+        "quality": "Quality must be between 1 and 100."
+      }
+    },
+    "imagesToPdf": {
+      "label": "Images to PDF",
+      "description": "Combine all your images into one PDF, one image per page. It is built in your browser; nothing is uploaded.",
+      "pageSize": "Page size",
+      "sizes": {
+        "fit": "Fit to image",
+        "a4": "A4",
+        "letter": "Letter"
+      },
+      "margin": "Margin",
+      "margins": {
+        "none": "None",
+        "small": "Small",
+        "large": "Large"
+      },
+      "quality": "Image quality",
+      "qualityHint": "Pages are stored as JPEG. Lower quality makes a smaller PDF.",
+      "orderHint": "Pages follow the order of your images. Remove an image to leave it out.",
+      "errors": {
+        "pageSize": "Choose a page size.",
+        "margin": "Choose a margin.",
+        "quality": "Quality must be between 1 and 100."
+      }
+    },
+    "expand": {
+      "label": "Expand canvas",
+      "description": "Add space around the image, filled with a colour or left transparent. Padding is in pixels.",
+      "modeAll": "All sides",
+      "modeSides": "Per side",
+      "padding": "Padding (px)",
+      "top": "Top (px)",
+      "right": "Right (px)",
+      "bottom": "Bottom (px)",
+      "left": "Left (px)",
+      "background": "Background",
+      "bgTransparent": "Transparent",
+      "bgColor": "Colour",
+      "color": "Fill colour",
+      "transparentHint": "Transparent needs PNG, WebP or AVIF. JPEG has no transparency, so it is filled with white.",
+      "errors": {
+        "mode": "Choose a padding mode.",
+        "padding": "Padding must be a whole number between 0 and 8192 px.",
+        "empty": "Add padding on at least one side.",
+        "background": "Choose a background.",
+        "color": "Pick a valid colour."
+      }
     }
   },
   "categories": {
@@ -130,6 +249,9 @@
     "upload": "Upload",
     "apply": "Apply",
     "download": "Download",
+    "downloadZip": "Download all (ZIP)",
+    "zipping": "Zipping…",
+    "zipError": "Could not create ZIP: {message}",
     "before": "Before",
     "after": "After",
     "compareLabel": "Before and after",
@@ -162,7 +284,9 @@
       "sw": "bottom left",
       "w": "left"
     },
-    "saving": "Working…"
+    "saving": "Working…",
+    "combinedAlt": "Merged image",
+    "combinedError": "Could not merge: {message}"
   },
   "pwa": {
     "updateAvailable": "A new version is available.",
