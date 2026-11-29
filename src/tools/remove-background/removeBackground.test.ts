@@ -88,7 +88,7 @@ describe('model cache', () => {
     expect(await isModelCached()).toBe(false);
   });
 
-  it('pins the model to a commit, not a branch', () => {
-    expect(MODEL_URL).toMatch(/\/resolve\/[0-9a-f]{40}\//);
+  it('downloads the model from the Cloudflare R2 asset bucket', () => {
+    expect(MODEL_URL).toBe('https://assets.awdi.my.id/small_model/model_quantized.onnx');
   });
 });

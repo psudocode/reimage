@@ -2,11 +2,26 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { viteStaticCopy } from 'vite-plugin-static-copy';
 
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    // ONNX Runtime loads its loader (.mjs) and .wasm by URL at run time, so they
+    // must exist as plain files under /ort/ (see session.ts).
+    viteStaticCopy({
+      targets: [
+        {
+          src: [
+            'node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs',
+            'node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm',
+          ],
+          dest: 'ort',
+          rename: { stripBase: true },
+        },
+      ],
+    }),
     VitePWA({
       // 'prompt': a new version waits until the user accepts, so a reload never kills a running job.
       registerType: 'prompt',

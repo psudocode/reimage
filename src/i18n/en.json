@@ -285,7 +285,7 @@
       "cancel": "Cancel",
       "modelReady": "Model ready (works offline)",
       "removeModel": "Delete model",
-      "privacy": "Only the model file is downloaded, from Hugging Face. Your images stay in your browser.",
+      "privacy": "Only the model file is downloaded, from Awdi's asset server. Your images stay in your browser.",
       "softEdges": "Soft edges",
       "softEdgesHint": "Keeps fine detail like hair. Turn off for a hard cut-out.",
       "outputHint": "The result is saved as PNG to keep transparency. Large images can take a while on phones.",
