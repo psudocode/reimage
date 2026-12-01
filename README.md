@@ -6,6 +6,8 @@ reimage is a free, open-source image toolkit. It lets you compress, convert, res
 
 [Live app](https://reimage.awdi.my.id) · [Technical docs](./technical.md) · [Roadmap](./TODO.md) · [Report a bug](https://github.com/psudocode/reimage/issues/new)
 
+![reimage editor on desktop](./docs/screenshots/editor-desktop.png)
+
 ---
 
 ## Why reimage?
@@ -21,30 +23,21 @@ reimage is a free, open-source image toolkit. It lets you compress, convert, res
 
 ## Features
 
-### Available at launch (MVP)
-
 - **Compress:** Use a quality slider, or set a **target file size** such as "under 200 KB".
 - **Convert:** Convert between JPG, PNG, WebP and AVIF. HEIC input works where the browser supports it.
 - **Resize:** Resize by pixels, percentage or preset (social media, passport photo, marketplace).
 - **Crop:** Free crop (trim each edge by percent) or a fixed ratio (1:1, 4:3, 3:2, 16:9, portrait variants, custom), with a position control. Percent-based, so it works the same across a batch.
 - **Rotate & flip:** Turn in 90° steps and mirror horizontally or vertically, with no quality loss. EXIF orientation is fixed automatically when a photo loads.
+- **Expand canvas:** Add padding or a background colour around an image.
 - **Merge & collage:** Join all your images into one: side by side, stacked or in a grid, with a gap and a background colour (or transparent, saved as PNG). Pictures are never enlarged, and an oversized result is shrunk to fit your device's memory.
+- **Watermark:** Stamp text or a logo on your images.
+- **Strip metadata:** Remove EXIF data and GPS location before sharing.
+- **Images to PDF:** Turn images into a PDF, built entirely in the browser.
+- **Remove background:** An ML model runs in your browser, so the photo still never leaves your device.
+- **Pipelines:** Chain steps (for example crop → resize → compress → convert) and save them as presets.
+- **Before/after slider:** Compare the original and the result in the live editor preview.
 - **Batch + ZIP:** Run any tool on many images and download everything as one ZIP.
 - **Offline:** Install reimage as an app (PWA). It keeps working without internet.
-
-### Coming next (v1)
-
-- Expand canvas (padding or background colour)
-- Watermark (text or logo)
-- Strip metadata (EXIF and GPS location)
-- Images to PDF (one page per image, fit/A4/Letter, margins; built in the browser)
-- **Pipelines:** Chain steps (crop → resize → compress → convert) and save them as presets
-
-### Later
-
-- Background removal (an ML model that runs in the browser)
-- Before/after comparison slider (already live in the editor preview)
-- Images to PDF
 
 ## How it works
 
@@ -103,6 +96,10 @@ pnpm dev          # start the dev server at http://localhost:5173
 | `pnpm size`      | Check bundle-size budget                                           |
 | `pnpm test:e2e`  | End-to-end, privacy and accessibility tests (Playwright, Phase 1+) |
 
+### End-to-end tests
+
+Playwright runs against the production build (`pnpm test:e2e`; first time: `pnpm exec playwright install chromium`). Suites in `e2e/`: SEO metadata, the add → Compress → download flow, a privacy test (no request leaves the origin while an image is processed), and axe-core accessibility checks (WCAG 2.1 A/AA) on the landing page and the editor.
+
 ## Tech stack
 
 TypeScript · React 19 · Vite · Tailwind CSS · Zustand · Web Workers (Comlink) · pica · WebAssembly codecs (jSquash) · fflate · IndexedDB (`idb-keyval`) · Workbox (PWA) · Vitest · Playwright · axe-core · GitHub Actions · Cloudflare Pages
@@ -126,9 +123,9 @@ e2e/         Playwright tests
 See [TODO.md](./TODO.md) for the detailed checklist.
 
 - [x] **Phase 0, Foundations:** repo, CI, design tokens, plugin interface, docs
-- [ ] **Phase 1, MVP:** compress, convert, resize, crop, batch, ZIP, PWA, SEO pages
-- [ ] **Phase 2, v1:** editing tools, metadata strip, pipelines
-- [ ] **Phase 3, Later:** background removal, compare slider, images to PDF, more languages
+- [x] **Phase 1, MVP:** compress, convert, resize, crop, batch, ZIP, PWA, SEO pages
+- [x] **Phase 2, v1:** editing tools, metadata strip, pipelines
+- [ ] **Phase 3, Later:** background removal, compare slider and images to PDF are done; more languages are still open
 
 Have an idea? [Open a feature request](https://github.com/psudocode/reimage/issues/new?labels=feature-request).
 
@@ -142,14 +139,6 @@ Contributions are welcome, from bug reports to new tools.
 
 Adding a new tool is one folder plus one registry line. See [Adding a tool](./technical.md#adding-a-new-tool).
 
-## Support the project
-
-reimage is free, and its core tools will stay free. If it saves you time, you can support it via GitHub Sponsors / Ko-fi / Saweria _(links coming soon)_.
-
 ## License
 
-MIT © reimage contributors _(LICENSE & THIRD_PARTY_NOTICES.md coming soon)_.
-
-## End-to-end tests
-
-Playwright runs against the production build (`pnpm test:e2e`; first time: `pnpm exec playwright install chromium`). Suites in `e2e/`: SEO metadata, the add → Compress → download flow, a privacy test (no request leaves the origin while an image is processed), and axe-core accessibility checks (WCAG 2.1 A/AA) on the landing page and the editor.
+MIT. See [LICENSE](./LICENSE).
