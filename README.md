@@ -142,3 +142,7 @@ Adding a new tool is one folder plus one registry line. See [Adding a tool](./te
 ## License
 
 MIT. See [LICENSE](./LICENSE).
+
+---
+
+Create with ❤️ Love
